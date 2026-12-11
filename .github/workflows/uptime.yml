@@ -1,0 +1,26 @@
+# Uptime check for the Stratum services. A failed scheduled run emails the repository owner.
+# shortcut: GitHub pauses schedules in a public repo after 60 days without commits; move to a paid monitor before that matters.
+name: uptime
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: API, database, console and website respond
+        run: |
+          fail=0
+          check() { # url expected_code
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$1") || code=000
+            if [ "$code" = "$2" ]; then echo "ok   $code $1"; else echo "::error::$1 returned $code, expected $2"; fail=1; fi
+          }
+          check https://api.stratum-app.com/ 200
+          # / does not touch the database; this public route queries it
+          check "https://api.stratum-app.com/api/auth/check-username?username=uptime-probe" 200
+          check https://console.stratum-app.com/ 200
+          check https://stratum-app.com/ 200
+          exit $fail
