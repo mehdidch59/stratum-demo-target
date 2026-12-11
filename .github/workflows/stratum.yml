@@ -4,10 +4,11 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write # fix_pr pushes stratum-fix/<branch>
       pull-requests: write # results comment on the PR
     steps:
       - uses: actions/checkout@v4
-      - uses: mehdidch59/stratum-scan-action@v1
+      - uses: mehdidch59/stratum-scan-action@feat/fix-pr
         with:
           api_key: ${{ secrets.STRATUM_API_KEY }}
+          fix_pr: true
